@@ -32,14 +32,56 @@ export async function setRole(_: ActionState, f: FormData): Promise<ActionState>
   const db = await ctx("system");
   const role = str(f, "role");
   if (!["resident", "board", "treasurer", "admin"].includes(role)) return { ok: false, error: "ERR_UNKNOWN" };
-  const { error } = await db.from("profiles").update({ role }).eq("id", str(f, "id"));
-  if (error) return fail(error);
-  const sections = f.getAll("sections").map(String);
-  await db.from("admin_permissions").delete().eq("user_id", str(f, "id"));
-  if (sections.length && role !== "resident") {
-    await db.from("admin_permissions").insert(sections.map((section) => ({ user_id: str(f, "id"), section })));
+  const { error } = await db.rpc("set_resident_role", {
+    p_user: str(f, "id"), p_role: role, p_sections: f.getAll("sections").map(String),
+  });
+  return error ? fail(error) : done("/admin/residents");
+}
+
+export async function addFlat(_: ActionState, f: FormData): Promise<ActionState> {
+  const db = await ctx("residents");
+  const id = Number(str(f, "flat_id"));
+  const inputArea = str(f, "area_sqm");
+  const area = inputArea ? Number(inputArea.replace(",", ".")) : null;
+  if (!Number.isInteger(id) || id < 1 || id > 32767 || (area !== null && (!Number.isFinite(area) || area <= 0 || area > 99999.9))) {
+    return { ok: false, error: "ERR_FLAT" };
   }
-  return done("/admin/residents");
+  const { error } = await db.from("flats").insert({ id, area_sqm: area, payment_ref: str(f, "payment_ref") });
+  if (error?.code === "23505") return { ok: false, error: "ERR_FLAT_EXISTS" };
+  return error ? fail(error) : done("/admin/residents");
+}
+
+export async function assignFlat(_: ActionState, f: FormData): Promise<ActionState> {
+  const db = await ctx("residents");
+  const { error } = await db.rpc("assign_resident_flat", { p_user: str(f, "id"), p_flat: Number(str(f, "flat_id")) });
+  return error ? fail(error) : done("/admin/residents");
+}
+
+// Parking --------------------------------------------------------------------
+export async function addParkingSpace(_: ActionState, f: FormData): Promise<ActionState> {
+  const db = await ctx("parking");
+  const label = str(f, "label");
+  if (!label || label.length > 80) return { ok: false, error: "ERR_REQUIRED" };
+  const { error } = await db.from("parking_spaces").insert({ label });
+  if (error?.code === "23505") return { ok: false, error: "ERR_PARKING_EXISTS" };
+  return error ? fail(error) : done("/admin/parking");
+}
+
+export async function assignParkingSpace(_: ActionState, f: FormData): Promise<ActionState> {
+  const db = await ctx("parking");
+  const flat = str(f, "flat_id");
+  const { data, error } = await db.from("parking_spaces").update({ flat_id: flat ? Number(flat) : null })
+    .eq("id", str(f, "id")).select("id").maybeSingle();
+  if (error?.code === "23503") return { ok: false, error: "ERR_FLAT" };
+  if (error) return fail(error);
+  return data ? done("/admin/parking") : { ok: false, error: "ERR_NOT_FOUND" };
+}
+
+export async function removeParkingSpace(_: ActionState, f: FormData): Promise<ActionState> {
+  const db = await ctx("parking");
+  const { data, error } = await db.from("parking_spaces").delete().eq("id", str(f, "id")).select("id").maybeSingle();
+  if (error) return fail(error);
+  return data ? done("/admin/parking") : { ok: false, error: "ERR_NOT_FOUND" };
 }
 
 // Laundry --------------------------------------------------------------------
@@ -61,7 +103,7 @@ export async function saveLaundrySettings(_: ActionState, f: FormData): Promise<
     open: f.get("open") === "on", days_ahead: num("days_ahead", 1, 90), per_week: num("per_week", 1, 7),
     cancel_hours: num("cancel_hours", 0, 48), grace_minutes: num("grace_minutes", 5, 60),
   };
-  const { error } = await db.from("app_settings").upsert({ key: "laundry", value, updated_at: new Date().toISOString() });
+  const { error } = await db.from("app_settings").upsert({ key: "laundry", value, updated_at: new Date().toISOString() }, { onConflict: "brf_id,key" });
   return error ? fail(error) : done("/admin/laundry");
 }
 
@@ -152,7 +194,7 @@ export async function addFeeRate(_: ActionState, f: FormData): Promise<ActionSta
 export async function saveFeeSettings(_: ActionState, f: FormData): Promise<ActionState> {
   const db = await ctx("fees");
   const value = { due_day: "last", bankgiro: str(f, "bankgiro"), recipient: str(f, "recipient"), autogiro: f.get("autogiro") === "on", treasurer_email: str(f, "treasurer_email") };
-  const { error } = await db.from("app_settings").upsert({ key: "fees", value, updated_at: new Date().toISOString() });
+  const { error } = await db.from("app_settings").upsert({ key: "fees", value, updated_at: new Date().toISOString() }, { onConflict: "brf_id,key" });
   return error ? fail(error) : done("/admin/settings");
 }
 /** Treasurer only: row-level security rejects everyone else. */
@@ -163,7 +205,7 @@ export async function recordPayment(_: ActionState, f: FormData): Promise<Action
   const { error } = await db.from("payment_records").upsert({
     flat_id: Number(str(f, "flat_id")), period, amount_sek: Number(str(f, "amount_sek").replace(",", ".")),
     paid_on: opt(f, "paid_on"), note: str(f, "note"), recorded_by: user!.id,
-  }, { onConflict: "flat_id,period" });
+  }, { onConflict: "brf_id,flat_id,period" });
   return error ? fail(error) : done("/admin/settings");
 }
 
@@ -188,7 +230,7 @@ export async function addContact(_: ActionState, f: FormData): Promise<ActionSta
 // Notifications --------------------------------------------------------------
 export async function retryDelivery(_: ActionState, f: FormData): Promise<ActionState> {
   const db = await ctx("notifications");
-  const { error } = await db.from("notification_deliveries").update({ status: "queued", attempts: 0, error: null }).eq("id", str(f, "id"));
+  const { error } = await db.rpc("retry_notification_delivery", { p_id: str(f, "id") });
   return error ? fail(error) : done("/admin/settings");
 }
 

@@ -8,11 +8,11 @@ import { SetupNotice } from "@/components/SetupNotice";
 
 export const metadata = { title: "Create account" };
 
-export default async function SignupPage() {
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ brf?: string }> }) {
   if (!env.isConfigured()) return <SetupNotice />;
   const t = await getTranslations("auth");
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  const floors = Array.from({ length: 7 }, (_, i) => i + 1);
+  const { brf } = await searchParams;
   return (
     <>
       <div>
@@ -25,17 +25,13 @@ export default async function SignupPage() {
           <input className="t" name="full_name" autoComplete="name" required minLength={2} />
         </label>
         <label className="f">
+          {t("associationCode")}
+          <input className="t" name="brf" defaultValue={brf ?? ""} autoCapitalize="none" required maxLength={63} />
+        </label>
+        <label className="f">
           {t("flat")}
-          <select className="t" name="flat_id" required defaultValue="">
-            <option value="" disabled>{t("chooseFlat")}</option>
-            {floors.map((f) => (
-              <optgroup key={f} label={t("floor", { floor: f })}>
-                {[1, 2, 3, 4].map((n) => (
-                  <option key={n} value={f * 100 + n}>{f * 100 + n}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+          <input className="t" name="flat_id" type="number" min={1} max={32767} step={1} aria-describedby="flat-hint" />
+          <span id="flat-hint" className="muted">{t("signupFlatHint")}</span>
         </label>
         <label className="f">
           {t("email")}
@@ -45,6 +41,10 @@ export default async function SignupPage() {
           {t("password")}
           <input className="t" type="password" name="password" autoComplete="new-password" required minLength={8} aria-describedby="pw-hint" />
           <span id="pw-hint" className="muted" style={{ fontWeight: 400 }}>{t("passwordHint")}</span>
+        </label>
+        <label className="f">
+          {t("mobile")}
+          <input className="t" name="phone" type="tel" autoComplete="tel" maxLength={26} />
         </label>
         <label className="check">
           <input type="checkbox" name="privacy" required />

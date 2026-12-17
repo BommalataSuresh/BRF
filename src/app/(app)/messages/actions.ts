@@ -6,13 +6,11 @@ import { errorKey } from "@/lib/errors";
 import type { ActionState } from "@/components/ui/ActionForm";
 
 import { TOPICS } from "@/lib/chat";
-const VALID_FLATS = new Set(Array.from({ length: 7 }, (_, f) => [1, 2, 3, 4].map((n) => (f + 1) * 100 + n)).flat());
+import { requireActive } from "@/lib/auth";
 
 async function me() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data } = await supabase.from("profiles").select("id, flat_id, role, status").eq("id", user!.id).single();
-  return { supabase, profile: data as { id: string; flat_id: number | null; role: string; status: string } };
+  const profile = await requireActive();
+  return { supabase: await createClient(), profile };
 }
 
 /** Starts a private direct message to one flat or to the board. Only flat numbers are shown. */
@@ -25,10 +23,13 @@ export async function startChat(_: ActionState, formData: FormData): Promise<Act
   if (!TOPICS.includes(topic as (typeof TOPICS)[number])) return { ok: false, error: "ERR_TOPIC" };
   if (body.length < 1) return { ok: false, error: "ERR_MESSAGE" };
   if (body.length > 2000) return { ok: false, error: "ERR_TOO_LONG" };
-  if (!toBoard && !VALID_FLATS.has(target)) return { ok: false, error: "ERR_CHAT_TARGET" };
+  if (!toBoard && (!Number.isInteger(target) || target < 1 || target > 32767)) return { ok: false, error: "ERR_CHAT_TARGET" };
   const { supabase, profile } = await me();
   if (!profile.flat_id) return { ok: false, error: "ERR_NOT_ACTIVE" };
-  if (!toBoard && target === profile.flat_id) return { ok: false, error: "ERR_CHAT_TARGET" };
+  if (!toBoard) {
+    const { data } = await supabase.from("flats").select("id").eq("id", target).maybeSingle();
+    if (!data || target === profile.flat_id) return { ok: false, error: "ERR_CHAT_TARGET" };
+  }
 
   const { data: room, error } = await supabase
     .from("chat_rooms")

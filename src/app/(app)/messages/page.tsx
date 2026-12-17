@@ -35,10 +35,11 @@ export default async function ChatRoomPage({ searchParams }: { searchParams: Pro
   const canPin = (await getAdminSections()).includes("messages");
   const isBoard = ["board", "treasurer", "admin"].includes(profile.role);
 
-  const [{ data: roomRows }, { data: dmRows }, { data: memberRows }] = await Promise.all([
+  const [{ data: roomRows }, { data: dmRows }, { data: memberRows }, { data: flats }] = await Promise.all([
     supabase.from("chat_rooms").select("*").eq("is_public", true),
     supabase.from("chat_rooms").select("*").eq("is_public", false).order("last_message_at", { ascending: false }).limit(60),
     supabase.rpc("chat_members"),
+    supabase.from("flats").select("id").order("id"),
   ]);
   const channelRooms = (roomRows ?? []) as ChatRoom[];
   const channels = CHANNELS.map((slug) => channelRooms.find((r) => r.channel === slug)).filter((r): r is ChatRoom => !!r);
@@ -147,7 +148,6 @@ export default async function ChatRoomPage({ searchParams }: { searchParams: Pro
     <Link key={to} href={to} className={`ch-btn${on ? " on" : ""}`} aria-current={on ? "page" : undefined} scroll={false}>{label}</Link>
   );
 
-  const floors = Array.from({ length: 7 }, (_, i) => i + 1);
   const presetFlat = Number(sp.flat);
   const presetTopic = sp.topic && (TOPICS as readonly string[]).includes(sp.topic) ? sp.topic : "other";
   // A board member answering a direct message to the board writes as "The board".
@@ -179,12 +179,8 @@ export default async function ChatRoomPage({ searchParams }: { searchParams: Pro
                     {t("to")}
                     <select className="t" name="to" required defaultValue={presetFlat ? String(presetFlat) : "board"}>
                       <option value="board">{t("board")}</option>
-                      {floors.map((f) => (
-                        <optgroup key={f} label={t("floor", { floor: f })}>
-                          {[1, 2, 3, 4].map((n) => f * 100 + n).filter((n) => n !== profile.flat_id).map((n) => (
-                            <option key={n} value={n}>{t("flat", { flat: n })}</option>
-                          ))}
-                        </optgroup>
+                      {(flats ?? []).filter(({ id }) => id !== profile.flat_id).map(({ id }) => (
+                        <option key={id} value={id}>{t("flat", { flat: id })}</option>
                       ))}
                     </select>
                   </label>

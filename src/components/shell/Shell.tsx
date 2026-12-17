@@ -6,7 +6,7 @@ import { getAdminSections, requireActive } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Notification } from "@/lib/types";
 
-export const BUILDING_FALLBACK = "Brf Lindgården";
+export const BUILDING_FALLBACK = "Resident Hub";
 
 /** The app frame: side menu (computer), top bar, bottom tab bar (phone). */
 export async function Shell({ mode, children }: { mode: "resident" | "admin"; children: React.ReactNode }) {

@@ -63,7 +63,7 @@ export default async function HomePage() {
       <section className="welcome">
         <div className="w-txt">
           <div className="muted">
-            {formatDay(today, locale, { weekday: "long", day: "numeric", month: "long" })} · {building?.name ?? "Brf Lindgården"} · {t("flat", { flat: profile.flat_id ?? "–" })}
+            {formatDay(today, locale, { weekday: "long", day: "numeric", month: "long" })} · {building?.name ?? "Resident Hub"} · {t("flat", { flat: profile.flat_id ?? "–" })}
           </div>
           <h1>{greeting}, {firstName}</h1>
           <div>{t("tagline")}</div>

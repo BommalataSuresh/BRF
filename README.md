@@ -1,8 +1,8 @@
 # Resident Hub
 
-A web app for the residents of Brf Lindgården (7 floors, 28 flats): laundry booking, announcements, meetings, a building chat room (public channels and direct messages), contacts, fee information, and an admin area for the board. Swedish and English.
+A Swedish and English web app for housing associations (BRFs). Each BRF has its own residents, laundry bookings, notices, public chat channels, direct messages, meetings, parking spaces, contacts, and fee information.
 
-**Stack:** Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Realtime, row-level security), next-intl, web push and email (Resend), deployed on Vercel.
+**Stack:** Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Realtime, row-level security), next-intl, web push and email (Resend), deployed on Vercel.
 
 **Contents:** [1 Requirements](#1-requirements) · [2 Secrets](#2-secrets-read-this-first) · [3 Supabase](#3-set-up-the-database-supabase) · [4 Run locally](#4-run-it-on-your-computer) · [5 Deploy](#5-deploy-to-vercel) · [6 Scheduled job](#6-the-scheduled-job) · [7 QR code](#7-qr-code-and-the-laundry-room-sign) · [Tests](#tests) · [Privacy](#privacy-by-design)
 
@@ -10,7 +10,7 @@ A web app for the residents of Brf Lindgården (7 floors, 28 flats): laundry boo
 
 - Node.js 22 and npm
 - A free [Supabase](https://supabase.com) account (database, login, live chat)
-- A free [Vercel](https://vercel.com) account (hosting)
+- A [Vercel Pro](https://vercel.com) project for production hosting and five-minute jobs
 - Optional: a [Resend](https://resend.com) account (email)
 
 ## 2. Secrets (read this first)
@@ -61,7 +61,7 @@ You do this once per Supabase project. All tables, rules and functions are SQL f
    npx supabase@latest db push --remote
    ```
 
-4. Add the base data (the 28 flats and the laundry time slots):
+4. To initialize the original Lindgården association on a fresh instance, load its base data. Skip this step if you are provisioning other associations or already have Lindgården data.
 
    ```bash
    npx supabase@latest db query --remote -f supabase/seed.sql
@@ -76,13 +76,38 @@ You do this once per Supabase project. All tables, rules and functions are SQL f
 6. In the Supabase dashboard open **Authentication → URL Configuration**. Set Site URL to your app address and add `<address>/auth/callback` to Redirect URLs.
 7. In **Project Settings → API Keys** copy the project URL, the publishable key and the secret key into `.env.local` (section 4).
 
-Already set the database up by hand in the SQL Editor? Then do not run step 3 again, because the migrations would run twice. Add only new migration files, one by one, with `npx supabase@latest db query --remote -f supabase/migrations/<file>.sql`.
-   (The newest one, `20261216000000_service_role_execute.sql`, lets the scheduled job run; without it `/api/cron/dispatch` answers "permission denied for function run_laundry_jobs".)
+For a database set up through the SQL Editor, apply only the missing migrations in filename order. The three `20261217` migrations move existing records, accounts, and bookings into the Lindgården BRF. If the existing database has more than two admins, resolve those role assignments before applying the migrations. Existing admins keep their roles and can enter their mobile numbers in **Settings → Account**.
 
-**First administrator.** Sign up in the app, then make that account the admin:
+### Onboard a BRF
 
-```bash
-npx supabase@latest db query --remote "update public.profiles set role = 'admin', status = 'active', approved_at = now() where email = 'your@email.com';"
+Enable email confirmation in Supabase Auth. The product team provisions an association in the Supabase SQL Editor using a unique association code and the first admin’s email address.
+
+```sql
+select public.provision_brf('granbacken', 'Brf Granbacken', 'first-admin@example.se');
+```
+
+Share `<app-url>/signup?brf=granbacken` with the designated first admin. They sign up with that email, confirm it, sign in, and enter their mobile number to activate the admin account. Provisioning creates the BRF’s laundry schedule and chat channels.
+
+For the pre-existing Lindgården BRF on a fresh instance, set the first admin’s email and share `/signup?brf=lindgarden`.
+
+```sql
+update public.brfs
+set first_admin_email = 'first-admin@example.se'
+where slug = 'lindgarden';
+```
+
+In **Admin → Residents**, the first admin can add flats, copy the resident sign-up link, correct flat assignments, approve applicants, and deactivate accounts. To appoint a second admin, approve their resident account, ask them to register their mobile number under **Settings → Account**, and set their role to Admin. Each BRF has two admin positions. An inactive admin’s position can be freed by changing their role.
+
+In **Admin → Parking**, admins can add spaces and assign them to flats. Residents see their own flat’s assignments under **Parking**.
+
+The product team can look up admin contacts in the SQL Editor.
+
+```sql
+select b.name as association, p.full_name, p.email, p.phone
+from public.profiles p
+join public.brfs b on b.id = p.brf_id
+where p.role = 'admin' and p.status = 'active'
+order by b.name, p.admin_slot;
 ```
 
 ## 4. Run it on your computer
@@ -106,31 +131,32 @@ Push and email are optional. Add `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_
 
 ## 5. Deploy to Vercel
 
-1. Import the GitHub repository in Vercel.
+1. Import the GitHub repository into a Vercel Pro project.
 2. Add every variable from section 2 under Settings → Environment Variables. Set `NEXT_PUBLIC_APP_URL` to the Vercel address.
 3. Deploy. Redeploy after you change a variable, because changes only apply to new deployments.
 4. Put the Vercel address in Supabase's URL Configuration (section 3, step 6).
 
 ## 6. The scheduled job
 
-Notifications are first saved in a queue in the database. Something must call this address to release unused laundry times, queue reminders and send the waiting push messages and emails:
+Vercel Pro calls `GET /api/cron/dispatch` every five minutes using the schedule in `vercel.json`. Set `CRON_SECRET` in the production environment so Vercel sends it as the bearer token. Use one scheduler per Supabase environment. The job releases laundry no-shows, queues reminders, and sends pending pushes and emails.
 
+Apply the database migrations before deploying the new worker. Pause any existing scheduler during the rollout and resume it after the new worker is live. Test the job with a staging database and test recipients before enabling it in production.
+
+- Each worker claims one delivery at a time. An abandoned claim expires after three minutes and uses one attempt.
+- Temporary provider failures retry after five minutes, then fifteen minutes. The worker makes up to three attempts per delivery. Pushes respect each resident's Stockholm quiet hours (22:00–07:00).
+- Emails keep the same Resend idempotency key and stop retrying 23 hours after the first send attempt, within Resend's 24-hour window. Push retries remember which devices already received an accepted send. A lost provider response can still cause Web Push to be sent again, with the same browser notification tag.
+- **Admin → Notifications** can requeue eligible failed or skipped deliveries for that BRF. Sent deliveries and emails outside the retry window cannot be requeued.
+
+Check Vercel function logs for failed runs. In Supabase, check the most recent laundry run in `app_settings` under `last_job_run` and inspect notification queue age and failures.
+
+```sql
+select channel, status, attempts, next_attempt_at, error, created_at
+from public.notification_deliveries
+order by created_at desc
+limit 20;
 ```
-GET https://<your-app>/api/cron/dispatch
-Authorization: Bearer <CRON_SECRET>
-```
 
-- `vercel.json` makes Vercel call it **once a day at 06:00 UTC**, which is the most the free plan allows. Email and push messages then arrive only at that time.
-- For a call **every 5 minutes**, use a free service such as cron-job.org. Set the address above and add the `Authorization` header with your `CRON_SECRET`.
-- Quiet hours 22:00–07:00 (Stockholm time) hold messages until the morning. A message that fails is tried up to 3 times.
-
-If you get no email, see what happened to the queue:
-
-```bash
-npx supabase@latest db query --remote "select channel, status, error, created_at from notification_deliveries order by created_at desc limit 10;"
-```
-
-`queued` means the job has not run yet, `skipped` means `RESEND_API_KEY` is missing, and `failed` shows the error. Resend's test sender (`onboarding@resend.dev`) can only send to the email address of your own Resend account, until you verify a domain.
+Set `RESEND_API_KEY` and `EMAIL_FROM` with a verified sender domain for notification emails. Set up custom SMTP separately in Supabase Auth for signup confirmation and password resets.
 
 ## 7. QR code and the laundry room sign
 
@@ -141,7 +167,7 @@ npx supabase@latest db query --remote "select channel, status, error, created_at
 
 ```bash
 npm test                 # unit tests (Vitest)
-npm run test:db          # database rules on a local PostgreSQL (needs psql)
+npm run test:db          # BRF isolation, booking concurrency and retries (local PostgreSQL with psql and dblink)
 npm run typecheck
 npm run lint
 npm run check:messages   # every text exists in Swedish and English

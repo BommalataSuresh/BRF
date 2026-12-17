@@ -14,13 +14,13 @@ export async function AdminFees({ embed = false }: { embed?: boolean }) {
   const locale = await getLocale();
   const db = await createClient();
   const isTreasurer = me.role === "treasurer";
-  const [{ data: rates }, settings, pay] = await Promise.all([
+  const [{ data: rates }, settings, pay, { data: flats }] = await Promise.all([
     db.from("fee_rates").select("*").order("valid_from", { ascending: false }),
     getSetting<FeeSettings>("fees"),
     isTreasurer ? db.from("payment_records").select("*").order("period", { ascending: false }).order("flat_id").limit(60) : Promise.resolve({ data: [] }),
+    db.from("flats").select("id").order("id"),
   ]);
   const month = todayStockholm().slice(0, 7);
-  const flats = Array.from({ length: 7 }, (_, f) => [1, 2, 3, 4].map((n) => (f + 1) * 100 + n)).flat();
   return (
     <>
       {!embed && <PageHead title={t("feesTitle")} sub={t("feesSub")} />}
@@ -52,7 +52,7 @@ export async function AdminFees({ embed = false }: { embed?: boolean }) {
           {!isTreasurer ? <p className="muted" style={{ margin: 0 }}>{t("treasurerOnly")}</p> : (
             <>
               <ActionForm action={recordPayment} resetOnSuccess className="wrap-row">
-                <select className="t" name="flat_id" required aria-label={t("flat")}>{flats.map((f) => <option key={f} value={f}>{f}</option>)}</select>
+                <select className="t" name="flat_id" required aria-label={t("flat")}>{(flats ?? []).map(({ id }) => <option key={id} value={id}>{id}</option>)}</select>
                 <input className="t" type="month" name="period" defaultValue={month} required aria-label={t("period")} />
                 <input className="t" name="amount_sek" inputMode="decimal" placeholder="SEK" required />
                 <input className="t" type="date" name="paid_on" aria-label={t("paidOn")} />

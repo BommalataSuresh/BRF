@@ -2,10 +2,11 @@ export type Role = "resident" | "board" | "treasurer" | "admin";
 export type Status = "pending" | "active" | "inactive";
 export type AdminSection =
   | "dashboard" | "residents" | "laundry" | "community" | "machines"
-  | "messages" | "fees" | "contacts" | "notifications" | "system";
+  | "messages" | "fees" | "contacts" | "notifications" | "system" | "parking";
 
 export interface Profile {
   id: string;
+  brf_id: string;
   full_name: string;
   email: string;
   phone: string | null;

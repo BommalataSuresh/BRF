@@ -16,7 +16,8 @@
       "people": "Contacts",
       "fees": "Fees",
       "information": "House info",
-      "settings": "Settings"
+      "settings": "Settings",
+      "parking": "Parking"
     },
     "pages": {
       "sectionPages": "Pages in this section",
@@ -51,7 +52,8 @@
       "chatRoom": "Chat room",
       "contacts": "Contacts",
       "residents": "Residents",
-      "scanQr": "Scan QR"
+      "scanQr": "Scan QR",
+      "parking": "Parking"
     }
   },
   "roles": {
@@ -101,7 +103,7 @@
     "ERR_NAME": "Enter your full name.",
     "ERR_EMAIL": "Enter a valid email address.",
     "ERR_PASSWORD": "The password must be at least 8 characters.",
-    "ERR_FLAT": "Choose your flat.",
+    "ERR_FLAT": "Enter a valid flat number for this association.",
     "ERR_PRIVACY": "You must accept the privacy policy.",
     "ERR_BOT": "The security check failed. Reload and try again.",
     "ERR_EMAIL_TAKEN": "An account with this email already exists.",
@@ -109,7 +111,13 @@
     "ERR_MESSAGE": "Write a message.",
     "ERR_CHAT_TARGET": "Choose a flat or include the board.",
     "ERR_TOO_LONG": "The message is too long.",
-    "ERR_EDIT_EXPIRED": "Messages can only be edited for 15 minutes."
+    "ERR_EDIT_EXPIRED": "Messages can only be edited for 15 minutes.",
+    "ERR_BRF": "Check the association code with your BRF.",
+    "ERR_ADMIN_CONTACT": "Admins need a verified email address and a valid mobile number. The account holder can add their mobile number in Settings.",
+    "ERR_DELIVERY_EXPIRED": "This email is outside the safe retry window.",
+    "ERR_ADMIN_LIMIT": "Both admin positions are filled. Change an existing admin’s role before adding another.",
+    "ERR_FLAT_EXISTS": "This flat number already exists in your association.",
+    "ERR_PARKING_EXISTS": "A parking space with this label already exists."
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -124,7 +132,7 @@
     "createAccount": "Create account",
     "privacy": "Privacy policy",
     "signupTitle": "Create your account",
-    "signupSub": "For residents of Brf Lindgården.",
+    "signupSub": "Enter the association code shared by your BRF.",
     "fullName": "Full name",
     "flat": "Flat",
     "chooseFlat": "Choose your flat",
@@ -138,7 +146,16 @@
     "pendingBody": "Hi {name}! Your account for flat {flat} is waiting for the board to approve it. You will get a notification when it is done.",
     "inactiveTitle": "Account deactivated",
     "inactiveBody": "Your account is not active. Contact the board if this is a mistake.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "associationCode": "Association code",
+    "signupFlatHint": "Enter your flat number if you have one. Your BRF can assign it later.",
+    "mobile": "Mobile number (required for admins)",
+    "mobileRequired": "Mobile number",
+    "activateAdmin": "Activate admin account",
+    "adminContactHint": "The product team can use your verified email {email} and mobile number to contact you about Resident Hub.",
+    "privacyData": "Resident Hub stores your account details, flat assignment and activity to provide laundry bookings, chat, notices and parking for your association.",
+    "privacyAdmins": "Your association’s administrators use account details to manage access. The product team uses administrators’ email addresses and mobile numbers for product support.",
+    "privacyContact": "Contact your association’s board with questions about your information."
   },
   "home": {
     "flat": "Flat {flat}",
@@ -594,7 +611,9 @@
     "quietHours": "No push at night (22:00–07:00)",
     "pageTitle": "Settings",
     "pageSub": "Language, your account and notifications",
-    "catChatPublic": "Chat room channels (one alert until you open it)"
+    "adminMobile": "Mobile number",
+    "catChatPublic": "Chat room channels (one alert until you open it)",
+    "adminContactHint": "The product team can contact you at this number."
   },
   "admin": {
     "nav": {
@@ -608,7 +627,8 @@
       "contacts": "Contacts",
       "notifications": "Notifications",
       "system": "System",
-      "settings": "Settings"
+      "settings": "Settings",
+      "parking": "Parking"
     },
     "saved": "Saved.",
     "none": "Nothing here yet.",
@@ -759,6 +779,29 @@
     "noReported": "No conversation has been reported.",
     "recentInChannels": "Latest messages in channels",
     "settingsTitle": "Settings",
-    "settingsSub": "Fees, notifications and system"
+    "settingsSub": "Fees, notifications and system",
+    "associationFlats": "Flats and sign-up",
+    "signupLink": "Resident sign-up link",
+    "selectFlat": "Select a flat",
+    "assignFlat": "Assign flat",
+    "flatArea": "Area in m² (optional)",
+    "paymentReference": "Payment reference (optional)",
+    "addFlat": "Add flat",
+    "adminPositions": "{count} of 2 admin positions filled. To appoint an admin, approve their account and ask them to add their mobile number in Settings.",
+    "addAdminMobile": "Register your mobile number so the product team can contact you."
+  },
+  "parking": {
+    "title": "Parking",
+    "manageSpaces": "Manage spaces and assign them to flats.",
+    "yourSpaces": "Your flat’s parking spaces",
+    "noAssignments": "Your flat has no assigned parking spaces.",
+    "spaces": "Parking spaces",
+    "noSpaces": "No parking spaces have been added.",
+    "addSpace": "Add space",
+    "spaceLabel": "Space label",
+    "assignedFlat": "Assigned flat",
+    "unassigned": "Unassigned",
+    "save": "Save assignment",
+    "remove": "Remove space"
   }
 }

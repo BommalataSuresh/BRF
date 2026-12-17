@@ -6,7 +6,7 @@ import type { AdminSection, Profile } from "@/lib/types";
 
 export const ADMIN_SECTIONS: AdminSection[] = [
   "dashboard", "residents", "laundry", "community", "machines",
-  "messages", "fees", "contacts", "notifications", "system",
+  "messages", "fees", "contacts", "notifications", "system", "parking",
 ];
 
 /** The signed-in user's profile (cached per request). */

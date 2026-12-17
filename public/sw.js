@@ -14,7 +14,7 @@ self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = {}; }
   e.waitUntil(self.registration.showNotification(d.title || "Resident Hub", {
-    body: d.body || "", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: d.url || "/" },
+    body: d.body || "", ...(d.tag ? { tag: d.tag } : {}), icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: d.url || "/" },
   }));
 });
 self.addEventListener("notificationclick", (e) => {

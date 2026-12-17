@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Resident Hub",
     short_name: "Resident Hub",
-    description: "Laundry booking, notices and contacts for Brf Lindgården",
+    description: "Laundry booking, chat, notices and parking for housing associations",
     start_url: "/",
     display: "standalone",
     background_color: "#F8F9FA",

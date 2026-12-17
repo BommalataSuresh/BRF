@@ -8,19 +8,19 @@ select f * 100 + n,
        case n when 1 then 82.0 when 2 then 68.0 when 3 then 45.5 else 36.0 end,
        '7' || lpad((f * 100 + n)::text, 4, '0')
 from generate_series(1, 7) f, generate_series(1, 4) n
-on conflict (id) do nothing;
+on conflict (brf_id, id) do nothing;
 
 insert into public.time_slots (id, name_en, name_sv, start_time, end_time) values
   (1, 'Morning',   'Förmiddag',   '08:00', '12:00'),
   (2, 'Afternoon', 'Eftermiddag', '12:00', '17:00'),
   (3, 'Evening',   'Kväll',       '17:00', '21:00')
-on conflict (id) do nothing;
+on conflict (brf_id, id) do nothing;
 
 insert into public.app_settings (key, value) values
   ('laundry', '{"open": true, "days_ahead": 30, "per_week": 3, "cancel_hours": 2, "grace_minutes": 20}'),
   ('fees', '{"due_day": "last", "bankgiro": "5050-1055", "recipient": "Brf Lindgården", "autogiro": true, "treasurer_email": "kassor@residenthub.se"}'),
   ('building', '{"name": "Brf Lindgården", "address": "Lindgatan 12, 112 34 Stockholm", "org_number": "769600-0000", "built": 1962, "floors": 7, "flats": 28}')
-on conflict (key) do nothing;
+on conflict (brf_id, key) do nothing;
 
 insert into public.laundry_machines (name, kind, sort) values
   ('Washer 1', 'washer', 1),
@@ -57,4 +57,4 @@ insert into public.info_pages (slug, kind, title_en, title_sv, body_en, body_sv,
 ('privacy', 'privacy', 'Privacy policy', 'Integritetspolicy',
  E'Brf Lindgården is the data controller (personuppgiftsansvarig) for Resident Hub.\n\n**What we store:** your name, email, flat number, role, laundry bookings, meeting answers, messages and settings. We never store personal identity numbers.\n\n**Why:** to run the laundry booking, building communication and contact between flats.\n\n**Who sees what:** other residents see that a laundry time is taken, never by whom. Chats show your flat number, not your name. Payment records are visible only to the treasurer.\n\n**How long:** when you move out, your account is deactivated at once and personal data is removed after 30 days. Old bookings stay linked to the flat only.\n\n**Where:** data is stored in the EU.\n\n**Cookies:** only essential cookies for signing in. No tracking.\n\n**Your rights:** contact the board to see, correct or delete your data.',
  E'Brf Lindgården är personuppgiftsansvarig för Resident Hub.\n\n**Vad vi sparar:** ditt namn, din e-post, ditt lägenhetsnummer, din roll, tvättbokningar, mötessvar, meddelanden och inställningar. Vi sparar aldrig personnummer.\n\n**Varför:** för att sköta tvättbokningen, informationen i huset och kontakten mellan lägenheter.\n\n**Vem ser vad:** andra boende ser att en tvättid är bokad, aldrig av vem. Chattar visar ditt lägenhetsnummer, inte ditt namn. Betalningsuppgifter visas bara för kassören.\n\n**Hur länge:** när du flyttar inaktiveras kontot direkt och personuppgifter tas bort efter 30 dagar. Gamla bokningar finns kvar kopplade till lägenheten.\n\n**Var:** uppgifterna lagras inom EU.\n\n**Cookies:** bara nödvändiga cookies för inloggning. Ingen spårning.\n\n**Dina rättigheter:** kontakta styrelsen för att se, rätta eller radera dina uppgifter.', 5)
-on conflict (slug) do nothing;
+on conflict (brf_id, slug) do nothing;

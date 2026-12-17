@@ -13,7 +13,7 @@ export default async function DirectoryPage() {
   const supabase = await createClient();
   const { data } = await supabase.rpc("resident_directory");
   const rows = (data ?? []) as { full_name: string; flat_id: number }[];
-  const floors = Array.from({ length: 7 }, (_, i) => 7 - i);
+  const floors = [...new Set(rows.map((r) => Math.floor(r.flat_id / 100)))].sort((a, b) => b - a);
   return (
     <>
       <PageHead title={t("directoryTitle")} sub={t("directorySub")} />

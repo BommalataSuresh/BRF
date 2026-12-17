@@ -12,4 +12,7 @@ psql "$URL" -q -v ON_ERROR_STOP=1 -f supabase/tests/supabase_stub.sql
 for f in supabase/migrations/*.sql; do psql "$URL" -q -v ON_ERROR_STOP=1 -f "$f"; done
 psql "$URL" -q -v ON_ERROR_STOP=1 -f supabase/seed.sql
 psql "$URL" -q -v ON_ERROR_STOP=1 -f supabase/demo.sql
-psql "$URL" -v ON_ERROR_STOP=1 -f supabase/tests/rules_test.sql | tail -4
+psql "$URL" -v ON_ERROR_STOP=1 -v connection="$URL" \
+  -f supabase/tests/rules_test.sql \
+  -f supabase/tests/concurrency_test.sql \
+  -f supabase/tests/notification_retries_test.sql | awk '/TESTS PASSED/'

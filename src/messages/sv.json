@@ -16,7 +16,8 @@
       "people": "Kontakter",
       "fees": "Avgift",
       "information": "Om huset",
-      "settings": "Inställningar"
+      "settings": "Inställningar",
+      "parking": "Parkering"
     },
     "pages": {
       "sectionPages": "Sidor i det här avsnittet",
@@ -51,7 +52,8 @@
       "chatRoom": "Chattrum",
       "contacts": "Kontakter",
       "residents": "Boende",
-      "scanQr": "Skanna QR"
+      "scanQr": "Skanna QR",
+      "parking": "Parkering"
     }
   },
   "roles": {
@@ -101,7 +103,7 @@
     "ERR_NAME": "Ange ditt fullständiga namn.",
     "ERR_EMAIL": "Ange en giltig e-postadress.",
     "ERR_PASSWORD": "Lösenordet måste vara minst 8 tecken.",
-    "ERR_FLAT": "Välj din lägenhet.",
+    "ERR_FLAT": "Ange ett giltigt lägenhetsnummer i föreningen.",
     "ERR_PRIVACY": "Du måste godkänna integritetspolicyn.",
     "ERR_BOT": "Säkerhetskontrollen misslyckades. Ladda om och försök igen.",
     "ERR_EMAIL_TAKEN": "Det finns redan ett konto med den e-postadressen.",
@@ -109,7 +111,13 @@
     "ERR_MESSAGE": "Skriv ett meddelande.",
     "ERR_CHAT_TARGET": "Välj en lägenhet eller ta med styrelsen.",
     "ERR_TOO_LONG": "Meddelandet är för långt.",
-    "ERR_EDIT_EXPIRED": "Meddelanden kan bara redigeras i 15 minuter."
+    "ERR_EDIT_EXPIRED": "Meddelanden kan bara redigeras i 15 minuter.",
+    "ERR_BRF": "Kontrollera föreningskoden med din förening.",
+    "ERR_ADMIN_CONTACT": "Administratörer behöver en verifierad e-postadress och ett giltigt mobilnummer. Kontoinnehavaren kan lägga till numret i Inställningar.",
+    "ERR_DELIVERY_EXPIRED": "Tiden för att skicka om e-postmeddelandet på ett säkert sätt har gått ut.",
+    "ERR_ADMIN_LIMIT": "Båda administratörsplatserna är upptagna. Ändra rollen för en befintlig administratör innan du utser en ny.",
+    "ERR_FLAT_EXISTS": "Lägenhetsnumret finns redan i föreningen.",
+    "ERR_PARKING_EXISTS": "Det finns redan en parkeringsplats med det namnet."
   },
   "auth": {
     "loginTitle": "Välkommen tillbaka",
@@ -124,7 +132,7 @@
     "createAccount": "Skapa konto",
     "privacy": "Integritetspolicy",
     "signupTitle": "Skapa ditt konto",
-    "signupSub": "För boende i Brf Lindgården.",
+    "signupSub": "Ange föreningskoden du fått från din bostadsrättsförening.",
     "fullName": "Fullständigt namn",
     "flat": "Lägenhet",
     "chooseFlat": "Välj din lägenhet",
@@ -138,7 +146,16 @@
     "pendingBody": "Hej {name}! Ditt konto för lägenhet {flat} väntar på styrelsens godkännande. Du får en notis när det är klart.",
     "inactiveTitle": "Kontot är inaktiverat",
     "inactiveBody": "Ditt konto är inte aktivt. Kontakta styrelsen om det är fel.",
-    "signOut": "Logga ut"
+    "signOut": "Logga ut",
+    "associationCode": "Föreningskod",
+    "signupFlatHint": "Ange ditt lägenhetsnummer om du har ett. Föreningen kan tilldela det senare.",
+    "mobile": "Mobilnummer (obligatoriskt för administratörer)",
+    "mobileRequired": "Mobilnummer",
+    "activateAdmin": "Aktivera administratörskonto",
+    "adminContactHint": "Produktteamet kan använda din verifierade e-postadress {email} och ditt mobilnummer för att kontakta dig om Resident Hub.",
+    "privacyData": "Resident Hub sparar dina kontouppgifter, din lägenhetstilldelning och din aktivitet för att hantera tvättbokningar, chatt, anslag och parkering i din förening.",
+    "privacyAdmins": "Föreningens administratörer använder kontouppgifter för att hantera åtkomst. Produktteamet använder administratörernas e-postadresser och mobilnummer för produktsupport.",
+    "privacyContact": "Kontakta föreningens styrelse om du har frågor om dina uppgifter."
   },
   "home": {
     "flat": "Lägenhet {flat}",
@@ -594,7 +611,9 @@
     "quietHours": "Ingen push på natten (22.00–07.00)",
     "pageTitle": "Inställningar",
     "pageSub": "Språk, ditt konto och aviseringar",
-    "catChatPublic": "Chattrummets kanaler (en avisering tills du öppnar)"
+    "adminMobile": "Mobilnummer",
+    "catChatPublic": "Chattrummets kanaler (en avisering tills du öppnar)",
+    "adminContactHint": "Produktteamet kan kontakta dig på det här numret."
   },
   "admin": {
     "nav": {
@@ -608,7 +627,8 @@
       "contacts": "Kontakter",
       "notifications": "Notiser",
       "system": "System",
-      "settings": "Inställningar"
+      "settings": "Inställningar",
+      "parking": "Parkering"
     },
     "saved": "Sparat.",
     "none": "Inget här ännu.",
@@ -759,6 +779,29 @@
     "noReported": "Inget samtal har anmälts.",
     "recentInChannels": "Senaste meddelanden i kanalerna",
     "settingsTitle": "Inställningar",
-    "settingsSub": "Avgifter, aviseringar och system"
+    "settingsSub": "Avgifter, aviseringar och system",
+    "associationFlats": "Lägenheter och registrering",
+    "signupLink": "Registreringslänk för boende",
+    "selectFlat": "Välj lägenhet",
+    "assignFlat": "Tilldela lägenhet",
+    "flatArea": "Yta i m² (valfritt)",
+    "paymentReference": "Betalningsreferens (valfritt)",
+    "addFlat": "Lägg till lägenhet",
+    "adminPositions": "{count} av 2 administratörsplatser är fyllda. Godkänn kontot och be kontoinnehavaren lägga till sitt mobilnummer i Inställningar innan du utser en administratör.",
+    "addAdminMobile": "Registrera ditt mobilnummer så att produktteamet kan kontakta dig."
+  },
+  "parking": {
+    "title": "Parkering",
+    "manageSpaces": "Hantera parkeringsplatser och tilldela dem till lägenheter.",
+    "yourSpaces": "Din lägenhets parkeringsplatser",
+    "noAssignments": "Din lägenhet har inga tilldelade parkeringsplatser.",
+    "spaces": "Parkeringsplatser",
+    "noSpaces": "Inga parkeringsplatser har lagts till.",
+    "addSpace": "Lägg till plats",
+    "spaceLabel": "Platsens namn",
+    "assignedFlat": "Tilldelad lägenhet",
+    "unassigned": "Ej tilldelad",
+    "save": "Spara tilldelning",
+    "remove": "Ta bort plats"
   }
 }

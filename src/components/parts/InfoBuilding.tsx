@@ -22,14 +22,14 @@ export async function InfoBuilding({ embed = false }: { embed?: boolean }) {
       {!embed && <PageHead title={t("buildingTitle")} sub={t("buildingSub")} />}
       {!embed && <SectionTabs />}
       <div className="grid2">
-        <Card icon="building" title={building?.name ?? "Brf Lindgården"}>
+        <Card icon="building" title={building?.name ?? "Resident Hub"}>
           <table className="tb">
             <tbody>
               <tr><th scope="row">{t("address")}</th><td>{building?.address ?? "–"}</td></tr>
               <tr><th scope="row">{t("orgNumber")}</th><td>{building?.org_number ?? "–"}</td></tr>
               <tr><th scope="row">{t("built")}</th><td>{building?.built ?? "–"}</td></tr>
-              <tr><th scope="row">{t("floors")}</th><td>{building?.floors ?? 7}</td></tr>
-              <tr><th scope="row">{t("flats")}</th><td>{building?.flats ?? 28}</td></tr>
+              <tr><th scope="row">{t("floors")}</th><td>{building?.floors ?? "–"}</td></tr>
+              <tr><th scope="row">{t("flats")}</th><td>{building?.flats ?? "–"}</td></tr>
             </tbody>
           </table>
         </Card>

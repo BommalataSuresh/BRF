@@ -5,9 +5,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/components/ui/ActionForm";
+import { errorKey } from "@/lib/errors";
 import { env } from "@/lib/env";
-
-const FLATS = Array.from({ length: 7 }, (_, f) => [1, 2, 3, 4].map((n) => (f + 1) * 100 + n)).flat();
 
 export async function signIn(_: ActionState, formData: FormData): Promise<ActionState> {
   const email = String(formData.get("email") ?? "").trim();
@@ -41,7 +40,9 @@ const signUpSchema = z.object({
   full_name: z.string().trim().min(2).max(80),
   email: z.string().trim().email(),
   password: z.string().min(8).max(72),
-  flat_id: z.coerce.number().refine((n) => FLATS.includes(n)),
+  brf: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/),
+  flat_id: z.coerce.number().int().min(0).max(32767),
+  phone: z.string().trim().max(26),
   privacy: z.literal("on"),
 });
 
@@ -49,18 +50,25 @@ export async function signUp(_: ActionState, formData: FormData): Promise<Action
   const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path[0];
-    const map: Record<string, string> = { full_name: "ERR_NAME", email: "ERR_EMAIL", password: "ERR_PASSWORD", flat_id: "ERR_FLAT", privacy: "ERR_PRIVACY" };
+    const map: Record<string, string> = { full_name: "ERR_NAME", email: "ERR_EMAIL", password: "ERR_PASSWORD", flat_id: "ERR_FLAT", brf: "ERR_BRF", phone: "ERR_ADMIN_CONTACT", privacy: "ERR_PRIVACY" };
     return { ok: false, error: map[String(field)] ?? "ERR_REQUIRED" };
   }
   if (!(await verifyTurnstile(formData.get("cf-turnstile-response") as string | null))) return { ok: false, error: "ERR_BOT" };
   const locale = await getLocale();
   const supabase = await createClient();
-  const { full_name, email, password, flat_id } = parsed.data;
+  const { full_name, email, password, flat_id, brf, phone } = parsed.data;
+  const { data: validBrf, error: validationError } = await supabase.rpc("registration_brf", { p_slug: brf, p_flat: null });
+  if (validationError) return { ok: false, error: "ERR_UNKNOWN" };
+  if (!validBrf) return { ok: false, error: "ERR_BRF" };
+  if (flat_id) {
+    const { data: validFlat } = await supabase.rpc("registration_brf", { p_slug: brf, p_flat: flat_id });
+    if (!validFlat) return { ok: false, error: "ERR_FLAT" };
+  }
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name, flat_id: String(flat_id), language: locale },
+      data: { full_name, brf, flat_id: flat_id ? String(flat_id) : null, phone, language: locale },
       emailRedirectTo: `${env.appUrl()}/auth/callback?next=/pending`,
     },
   });
@@ -71,6 +79,13 @@ export async function signUp(_: ActionState, formData: FormData): Promise<Action
   }
   const t = await getTranslations("auth");
   return { ok: true, message: t("checkEmail", { email }) };
+}
+
+export async function claimBrfAdmin(_: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("claim_brf_admin", { p_phone: String(formData.get("phone") ?? "").trim() });
+  if (error) return { ok: false, error: errorKey(error.message) };
+  redirect("/admin/residents");
 }
 
 export async function resetPassword(_: ActionState, formData: FormData): Promise<ActionState> {

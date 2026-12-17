@@ -1,12 +1,12 @@
 import {
-  Bell, BookOpen, Building2, CalendarDays, ChevronLeft, CircleAlert, CreditCard, Ellipsis, House,
+  Bell, BookOpen, Building2, CarFront, CalendarDays, ChevronLeft, CircleAlert, CreditCard, Ellipsis, House,
   Info, LayoutGrid, Lock, Megaphone, MessageCircle, Nfc, Phone, Plus, QrCode, Search, Settings,
   ShieldCheck, TriangleAlert, User, Users, WashingMachine, Wrench, List, Mail, LogOut, Check,
 } from "lucide-react";
 
 const ICONS = {
   home: House, laundry: WashingMachine, community: Users, messages: MessageCircle, people: BookOpen,
-  fees: CreditCard, information: Info, settings: Settings, bell: Bell, search: Search, calendar: CalendarDays,
+  parking: CarFront, fees: CreditCard, information: Info, settings: Settings, bell: Bell, search: Search, calendar: CalendarDays,
   megaphone: Megaphone, warning: TriangleAlert, phone: Phone, dashboard: LayoutGrid, qr: QrCode, more: Ellipsis,
   shield: ShieldCheck, wrench: Wrench, log: List, lock: Lock, nfc: Nfc, back: ChevronLeft, plus: Plus,
   book: BookOpen, building: Building2, user: User, alert: CircleAlert, mail: Mail, logout: LogOut, check: Check,

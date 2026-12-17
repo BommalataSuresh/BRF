@@ -6,6 +6,7 @@ export const SECTIONS = [
   { id: "laundry", icon: "laundry", pages: [["/laundry/book", "book"], ["/laundry/bookings", "myBookings"], ["/laundry/machines", "machineStatus"], ["/laundry/check-in", "scanQr"]] },
   { id: "community", icon: "megaphone", pages: [["/community", "notices"]] },
   { id: "messages", icon: "messages", pages: [["/messages", "chatRoom"]] },
+  { id: "parking", icon: "parking", pages: [["/parking", "parking"]] },
   { id: "people", icon: "people", pages: [["/people", "contacts"], ["/people/residents", "residents"]] },
   { id: "fees", icon: "fees", pages: [["/fees", "monthlyFee"]] },
   { id: "information", icon: "information", pages: [["/information", "rules"]] },
@@ -27,5 +28,6 @@ export const ADMIN_NAV: { id: string; href: string; icon: string; sections: Admi
   { id: "laundry", href: "/admin/laundry", icon: "laundry", sections: ["laundry", "machines"] },
   { id: "community", href: "/admin/community", icon: "megaphone", sections: ["community", "contacts"] },
   { id: "messages", href: "/admin/messages", icon: "messages", sections: ["messages"] },
+  { id: "parking", href: "/admin/parking", icon: "parking", sections: ["parking"] },
   { id: "settings", href: "/admin/settings", icon: "settings", sections: ["fees", "notifications", "system"] },
 ];
